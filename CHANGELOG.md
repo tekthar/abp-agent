@@ -6,7 +6,10 @@ All notable changes to AbpAgent are written here. The format follows
 
 ## [Unreleased]
 
-## [0.11.1] - 2026-12-01
+## [0.11.2] - 2026-12-01
+
+0.11.1 was tagged but never published: its release run stopped at the OpenAPI check (the document names the version).
+0.11.2 is that release.
 
 ### Fixed
 
