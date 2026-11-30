@@ -18,6 +18,8 @@ Each seam is an interface in `AbpAgent.Contracts`. Register yours in your module
 | `IAgentEvents` | a run ended: tell your rules, move a workflow step on; a run asked someone: tell them; a day's cap stopped a run: tell the agent's responsible person | nobody is told |
 | `IAgentAudit` | write an entry in your audit log | the log |
 | `IAgentSite` | is the site in safe mode | never |
+| `IAgentSkillRepositories` | your git, for skills repositories: check an address, fetch a mirror with a connection, resolve a ref, a folder at a commit, its history, a file; a connection's scope and name; a site-wide hold for a sync ([skills](skills.md)) | none: no repositories |
+| `IAgentSkillBundles` | the skills your code or plugins ship ([skills](skills.md)) | none |
 
 ## The services
 
@@ -27,6 +29,8 @@ Each seam is an interface in `AbpAgent.Contracts`. Register yours in your module
 | `AgentRunService` | runs: ask, start for a trigger (`StartAsync`), get (as the reader may see it), an item's runs, stop, ready to undo; questions: a person's open ones, answer, expire |
 | `AgentPermissionService` | standing permissions: a person's own (`MineAsync`), an agent's (`ForAgentAsync`, for whoever administers it), what a person may allow ahead of time (`AllowableAsync`) and allowing it (`GiveAsync`), and taking one or an agent's every one in a scope back (`RemoveAsync`, the person or the agent's administrators) |
 | `AgentRunner` | one turn of a run (`TurnAsync`), for your own queue; `FailAsync` when your queue gives up on one |
+| `AgentSkills` | skills in effect in a scope (`ListAsync`, `GetAsync`), running one as a person (`RunAsync`) and its tests; a scope's list and a skill's page; which scopes may have their own repository |
+| `AgentSkillSources` | skills repositories: set, remove, sync (`SyncMatchingAsync` when you hear a repository changed), a skill's history and a version at a ref |
 | `AgentScopeForgetting` | a scope deleted for good (`ForgetScopeAsync`): everything agents keep of it goes (below) |
 
 ## Starting runs

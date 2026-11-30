@@ -58,6 +58,12 @@ Switching agents on and making a site agent are for site admins (`IAgentRights.I
 | `POST chats/{id}/messages` | The next message (`prompt`) |
 | `POST chats/{id}/runs/{runId}/post` | Posts a reply where its item's people see it |
 | `GET chats/{id}/events` | Server-sent events while a run goes: `turn`, `text`, `step`, `question`, `run`, `ping`, each with its id; `Last-Event-ID` resumes |
+| `GET skills` | The site's skills: its repository and every skill it sees, the ones in effect marked (site admins; [skills](skills.md)) |
+| `PUT`, `DELETE skills/source`, `POST skills/source/sync` | The site's skills repository (`address`, `connectionId`, `branch`, `folder`), removing it, syncing it now |
+| `GET skills/scopes`, `PUT skills/scopes/{scope}` | The scopes that may have their own repository; letting one (`ownSkills`) |
+| `GET skills/{key}`, `GET skills/{key}/history`, `GET skills/{key}/runs` | A skill's page (`origin`), the commits that changed it, its runs at the site |
+| `POST skills/{key}/try`, `POST skills/{key}/test` | Runs it once as me (`input`, `version`, `itemId`); runs its examples as tests (`version`) |
+| `GET scopes/{scope}/skills` and the same routes under it | A scope's skills, for its admins: its own repository while the site lets it |
 
 ## What stays the host's
 

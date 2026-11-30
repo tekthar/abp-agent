@@ -185,6 +185,19 @@ public interface IAgentTools
 
     /// <summary>Runs the tool. A refusal or bad input comes back as an error result; anything else that throws is the tool failing.</summary>
     Task<AgentToolResult> RunAsync(string name, JsonElement input, AgentActing acting, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The tools a skill may name in a scope (none for the site's), switched on (ADR 0002); a skill uses only those that
+    /// read. The default: the agents' list.
+    /// </summary>
+    Task<IReadOnlyList<AgentTool>> ListForSkillsAsync(Guid? scopeId, CancellationToken cancellationToken) => ListAsync(cancellationToken);
+
+    /// <summary>
+    /// Runs a tool for a skill, read-only, as the person who asked, with no agent behind it (ADR 0002). Like
+    /// <see cref="RunAsync"/>, a refusal or bad input comes back as an error result. The default runs none.
+    /// </summary>
+    Task<AgentToolResult> RunForPersonAsync(string name, JsonElement input, AgentToolCaller caller, CancellationToken cancellationToken) =>
+        Task.FromResult(AgentToolDefaults.NotForSkills);
 }
 
 /// <summary>
@@ -200,6 +213,12 @@ public sealed record AgentModelRequest(Guid AccountId, Guid? ScopeId, string Ali
     /// account.
     /// </summary>
     public Guid? StartedBy { get; init; }
+
+    /// <summary>
+    /// A JSON Schema the answer must take the shape of (a skill's output, ADR 0002), as the host's models give structured
+    /// answers; null for words. A host that can't is still asked: AbpAgent checks the answer and asks once more.
+    /// </summary>
+    public JsonElement? OutputSchema { get; init; }
 }
 
 /// <summary>The model's reply: the assistant message (role, content blocks, stop_reason), the model, and what it cost.</summary>

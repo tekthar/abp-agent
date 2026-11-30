@@ -84,9 +84,10 @@ public class ArchitectureTests
     private static IEnumerable<string> References(Assembly assembly) => assembly.GetReferencedAssemblies().Select(a => a.Name!);
 
     [Fact]
-    public void The_package_needs_only_dotnet_abp_ef_core_npgsql_markdig_and_its_contracts()
+    public void The_package_needs_only_dotnet_abp_ef_core_npgsql_markdig_json_schema_and_its_contracts()
     {
-        string[] allowed = ["System.", "Microsoft.", "Volo.Abp.", "Npgsql", "Markdig", "netstandard"];
+        // JsonSchema.Net checks skills' schemas (ADR 0002), with its own Json.More and JsonPointer.
+        string[] allowed = ["System.", "Microsoft.", "Volo.Abp.", "Npgsql", "Markdig", "JsonSchema.Net", "Json.More", "JsonPointer.Net", "netstandard"];
         Assert.All(References(typeof(AbpAgentModule).Assembly),
             r => Assert.True(r == "AbpAgent.Contracts" || allowed.Any(a => r.StartsWith(a, StringComparison.Ordinal)), r));
     }

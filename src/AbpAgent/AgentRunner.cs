@@ -522,7 +522,8 @@ public sealed class AgentRunner(AgentsDb agentsDb, AgentService agents, AgentRun
     private async Task<List<AgentTool>> OfferedAsync(AgentRun run, Agent agent, CancellationToken ct)
     {
         // A tool the settings name is offered unless it's off; one they don't, unless it's offered only when named.
-        List<AgentTool> offered = [.. (await tools.ListAsync(new AgentToolsFor(agent.Id, run.ScopeId, run.StartedBy), ct))
+        IReadOnlyList<AgentTool> host = await tools.ListAsync(new AgentToolsFor(agent.Id, run.ScopeId, run.StartedBy), ct);
+        List<AgentTool> offered = [.. host.Concat(await services.GetRequiredService<AgentSkillTools>().ForScopeAsync(run.ScopeId, host, ct))
             .Where(t => agent.Tools.TryGetValue(t.Name, out string? setting) ? setting != AgentToolSettings.Off : !t.OptIn)];
         if (Remembers(agent))
         {
@@ -710,7 +711,9 @@ public sealed class AgentRunner(AgentsDb agentsDb, AgentService agents, AgentRun
             AgentActing acting = Acting(run, agent, reads);
             using (AgentActs.Begin(acting, actingScope))
             {
-                (content, error) = await tools.RunAsync(name, JsonSerializer.SerializeToElement(input), acting, timeout.Token);
+                (content, error) = AgentSkillTools.Owns(tool)
+                    ? await services.GetRequiredService<AgentSkillTools>().RunAsync(name, JsonSerializer.SerializeToElement(input), acting, timeout.Token)
+                    : await tools.RunAsync(name, JsonSerializer.SerializeToElement(input), acting, timeout.Token);
             }
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested && !ct.IsCancellationRequested)

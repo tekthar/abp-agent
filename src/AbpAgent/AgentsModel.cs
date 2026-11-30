@@ -26,6 +26,10 @@ public interface IAgentsDbContext : IEfCoreDbContext
     DbSet<AgentChat> AgentChats { get; }
     DbSet<AgentMemory> AgentMemories { get; }
     DbSet<AgentChatEvent> AgentChatEvents { get; }
+    DbSet<AgentSkillSource> SkillSources { get; }
+    DbSet<AgentSkill> Skills { get; }
+    DbSet<AgentSkillRun> SkillRuns { get; }
+    DbSet<AgentSkillScope> SkillScopes { get; }
 }
 
 /// <summary>Runs the agents' work in a unit of work: the caller's when there is one, or a new one.</summary>
@@ -191,6 +195,60 @@ public static class AgentsModel
             b.HasKey(x => new { x.PersonId, x.AgentId, x.Tool, x.ScopeId });
             b.Property(x => x.Tool).HasMaxLength(200);
             b.HasIndex(x => x.AgentId);
+        });
+
+        // Skills (ADR 0002): where they come from, what was read, their runs, and which scopes may have their own.
+        builder.Entity<AgentSkillSource>(b =>
+        {
+            b.ToTable("skill_sources", Schema);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Address).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Branch).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Folder).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Commit).HasMaxLength(64);
+            b.Property(x => x.Error).HasMaxLength(1000);
+            b.Ignore(x => x.Mirror);
+            b.HasIndex(x => x.ScopeId).IsUnique();
+            b.HasIndex(x => x.ConnectionId);
+        });
+
+        builder.Entity<AgentSkill>(b =>
+        {
+            b.ToTable("skills", Schema);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Key).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Commit).HasMaxLength(64);
+            b.Property(x => x.Tree).HasMaxLength(64);
+            b.Property(x => x.ProblemCommit).HasMaxLength(64);
+            b.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Emoji).HasMaxLength(16);
+            b.Property(x => x.Model).HasMaxLength(100);
+            b.Property(x => x.Tools).HasJsonConversion();
+            b.HasIndex(x => new { x.SourceId, x.Key }).IsUnique();
+            b.HasIndex(x => new { x.ScopeId, x.Key });
+        });
+
+        builder.Entity<AgentSkillRun>(b =>
+        {
+            b.ToTable("skill_runs", Schema);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Key).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Origin).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Commit).HasMaxLength(64);
+            b.Property(x => x.Caller).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Outcome).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Error).HasMaxLength(1000);
+            b.Property(x => x.Cost).HasPrecision(18, 6);
+            b.HasIndex(x => new { x.ScopeId, x.Key, x.At });
+            b.HasIndex(x => x.AccountId);
+            b.HasIndex(x => x.At);
+        });
+
+        builder.Entity<AgentSkillScope>(b =>
+        {
+            b.ToTable("skill_scopes", Schema);
+            b.HasKey(x => x.ScopeId);
+            b.Property(x => x.ScopeId).ValueGeneratedNever();
         });
     }
 

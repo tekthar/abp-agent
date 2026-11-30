@@ -174,6 +174,12 @@ public static class AgentAuditTypes
 
     /// <summary>A site admin deleted every chat of someone's (<see cref="AgentChatService.DeleteAllForAsync"/>).</summary>
     public const string ChatsDeleted = "agent.chats-deleted";
+
+    /// <summary>A scope's (or the site's) skills repository was set or removed (ADR 0002).</summary>
+    public const string SkillsSource = "agent.skills-source";
+
+    /// <summary>A site admin let a scope have its own skills repository, or stopped it.</summary>
+    public const string SkillsAllowed = "agent.skills-allowed";
 }
 
 /// <summary>What an agent's settings say of a tool: it runs, it asks first, or it's off.</summary>

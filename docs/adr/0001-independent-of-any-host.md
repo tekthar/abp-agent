@@ -29,7 +29,8 @@ package that carries another product's name, or one that needs another product's
 | `IAgentSite` | safe mode, and whether agents may go on | no, and yes |
 
 - **`AbpAgent.Contracts` is plain .NET:** nothing of ABP, EF Core or any host. `AbpAgent` is an ABP module that
-  needs only .NET, ABP, EF Core with Npgsql, Markdig and its contracts. The architecture tests in
+  needs only .NET, ABP, EF Core with Npgsql, Markdig and its contracts. (Amended by [ADR 0002](0002-skills.md): and
+  JsonSchema.Net, to check skills' schemas.) The architecture tests in
   `tests/AbpAgent.Tests` hold both.
 - **The tables are the host's:** the package's tables live in the `agents` schema, mapped in the host's own EF Core
   context, and the host owns their migrations.

@@ -78,6 +78,8 @@ public class AbpAgentHttpApiModule : AbpModule
         {
             options.Map(AgentErrorCodes.Forbidden, HttpStatusCode.Forbidden);
             options.Map(AgentErrorCodes.Conflict, HttpStatusCode.Conflict);
+            options.Map(AgentErrorCodes.TooManyRequests, HttpStatusCode.TooManyRequests);
+            options.Map(AgentErrorCodes.SkillRefused, HttpStatusCode.BadRequest);
         });
     }
 }

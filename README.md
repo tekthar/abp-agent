@@ -39,8 +39,11 @@ and a model through the seams, so any product can give its people agents that wo
   agent's own; who, when and each step's outcome stay.
 - **A run queue of its own:** a worker on each of your servers takes runs with a lease. A host with a job system of its
   own replaces it.
+- **Skills:** folders of know-how from a git repository (the site's, or a scope's) or your own code, run as whoever
+  asks, read-only, answering in a JSON Schema's shape, tested by their examples, and offered to agents as tools
+  ([docs/skills.md](docs/skills.md)).
 
-The package keeps seven tables in the `agents` schema of your database, mapped in your own EF Core context.
+The package keeps fourteen tables in the `agents` schema of your database, mapped in your own EF Core context.
 
 ## Packages
 
@@ -102,12 +105,13 @@ AgentRunInfo run = await runs.AskAsync(new AgentActor(me), "ticket", "DESK-12", 
 - [Items](docs/items.md): `IAgentItemKind`, reading an item for a run, what keys bring in, the answer.
 - [Tools and models](docs/tools-and-models.md): `IAgentTools` and `IAgentModels`, the conversation's shape, limits.
 - [Safety](docs/safety.md): the rules a run follows, and what the host must do for them to hold.
+- [Skills](docs/skills.md): a skill's folder, where skills come from, what your host gives for them, their runs.
 - [Hosting](docs/hosting.md): every seam with its default, settings, the database and migrations, error codes and
   HTTP, the run queue and several servers.
 - [Troubleshooting](docs/troubleshooting.md): the messages you may meet, and what to do.
 
 Design records are in `docs/adr`: [0001](docs/adr/0001-independent-of-any-host.md) is why the package stands alone and
-how that's kept.
+how that's kept; [0002](docs/adr/0002-skills.md) is skills.
 
 ## Build and test
 

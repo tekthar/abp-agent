@@ -17,6 +17,7 @@ namespace AbpAgent.Host.Tests;
 /// desk makes its writes ask; the switch, roles and pausing hold; a write a stop left unknown isn't repeated. Needs
 /// Postgres: localhost:5432 (postgres/postgres), or the server ABPAGENT_TEST_POSTGRES names.
 /// </summary>
+[Collection(HostCollection.Name)]
 public sealed class AgentsAloneTests : IAsyncLifetime
 {
     private static readonly string Server =

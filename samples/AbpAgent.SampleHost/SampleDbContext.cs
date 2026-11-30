@@ -174,6 +174,10 @@ public class SampleDbContext(DbContextOptions<SampleDbContext> options) : AbpDbC
     public DbSet<AgentChat> AgentChats => Set<AgentChat>();
     public DbSet<AgentMemory> AgentMemories => Set<AgentMemory>();
     public DbSet<AgentChatEvent> AgentChatEvents => Set<AgentChatEvent>();
+    public DbSet<AgentSkillSource> SkillSources => Set<AgentSkillSource>();
+    public DbSet<AgentSkill> Skills => Set<AgentSkill>();
+    public DbSet<AgentSkillRun> SkillRuns => Set<AgentSkillRun>();
+    public DbSet<AgentSkillScope> SkillScopes => Set<AgentSkillScope>();
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

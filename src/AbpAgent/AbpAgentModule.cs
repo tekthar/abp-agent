@@ -25,7 +25,9 @@ public class AbpAgentModule : AbpModule
         context.Services.TryAddSingleton<AgentRunWorker.Signal>();
         context.Services.TryAddTransient<IAgentRunQueue, AgentRunWorkerQueue>();
         context.Services.Configure<AgentsOptions>(context.Services.GetConfiguration().GetSection(AgentsOptions.Section));
+        context.Services.Configure<AgentSkillOptions>(context.Services.GetConfiguration().GetSection(AgentSkillOptions.Section));
         context.Services.AddHostedService<AgentRunWorker>();
+        context.Services.AddHostedService<AgentSkillSyncWorker>();
         context.Services.AddHostedService<AgentTranscripts>();
         context.Services.AddHostedService<AgentQuestionExpiry>();
     }

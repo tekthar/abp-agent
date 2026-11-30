@@ -206,6 +206,33 @@ public sealed class SampleTools(SampleDb sampleDb, SampleDirectory directory, Ti
         },
     ]);
 
+    /// <summary>
+    /// A skill's tools (ADR 0002): what the person may read, with no agent behind it. The sample's are reading a ticket
+    /// and who's who; a skill may name only tools that read, and AbpAgent checks it.
+    /// </summary>
+    public async Task<AgentToolResult> RunForPersonAsync(string name, JsonElement input, AgentToolCaller caller, CancellationToken cancellationToken)
+    {
+        if (name == "who_is_who")
+        {
+            return new AgentToolResult(JsonSerializer.Serialize(directory.People.Values), false);
+        }
+
+        if (name != "get_ticket")
+        {
+            return new AgentToolResult($"{name} isn't one a skill may use here.", true);
+        }
+
+        string key = input.TryGetProperty("key", out JsonElement k) ? k.GetString() ?? "" : "";
+        if (await tickets.FindAsync(key, cancellationToken) is not { } item || !(await tickets.AccessAsync(new AgentActor(caller.PersonId), item, cancellationToken)).Read)
+        {
+            return new AgentToolResult($"There's no ticket {key} you can read.", true);
+        }
+
+        // The sample's read looks only at who reads; no run or change set is behind a skill's.
+        return new AgentToolResult((await tickets.ReadAsync(new AgentActing(Guid.Empty, Guid.Empty, Guid.Empty, caller.PersonId, ReadOnly: true), item, cancellationToken))!,
+            false);
+    }
+
     public async Task<AgentToolResult> RunAsync(string name, JsonElement input, AgentActing acting, CancellationToken cancellationToken)
     {
         if (name == "design_notes")

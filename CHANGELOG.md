@@ -6,6 +6,38 @@ All notable changes to AbpAgent are written here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-30
+
+### Added
+
+- Skills ([ADR 0002](docs/adr/0002-skills.md), [docs/skills.md](docs/skills.md)): folders of know-how a model follows,
+  run as whoever asks, read-only, answering in a JSON Schema's shape when they have one, with examples as tests.
+  - From a scope's repository (while a site admin lets the scope have one), the site's, then the host's own
+    (`IAgentSkillBundles`), by key. A repository syncs every five minutes (`Agents:Skills:SyncEvery`), on "sync now" and
+    on `AgentSkillSources.SyncMatchingAsync`; a skill a newer commit broke keeps its last good version with the problem.
+  - `AgentSkills`: the skills in effect, a scope's list and a skill's page, `RunAsync` (refusals are
+    `AgentSkillRefusedException` with a code), tests at a branch, tag or commit, and each run kept without its input or
+    output (`agents.skill_runs`).
+  - Agents see the skills in effect where they run as tools, `skill__{key}`, off until turned on, run as the person
+    who started the run (`Agents:Skills:OfferToAgents`).
+  - Routes: `skills`, `skills/source`, `skills/scopes`, `skills/{key}` (`history`, `try`, `test`, `runs`), and the same
+    under `scopes/{scope}/skills` for a scope's admins. Setting a repository and letting a scope have one are sensitive.
+  - Audited: `agent.skills-source`, `agent.skills-allowed`. Errors: `AbpAgent:SkillRefused` (400, the refusal's code in
+    the details) and `AbpAgent:TooManyRequests` (429).
+- Seams for skills: `IAgentSkillRepositories` (the host's git: AbpAgent never runs git or holds a credential;
+  `HoldAsync` holds a sync site-wide, this server's only by default), `IAgentSkillBundles`,
+  `IAgentTools.ListForSkillsAsync` and `IAgentTools.RunForPersonAsync` (a tool run read-only as a person, with no agent;
+  by default the agents' list and none), and `AgentModelRequest.OutputSchema` (an answer in a shape).
+
+### Changed
+
+- **Breaking for hosts:** `IAgentsDbContext` has four more tables (`SkillSources`, `Skills`, `SkillRuns`,
+  `SkillScopes`, in the `agents` schema): add the `DbSet`s and a migration.
+- A wrapper over a host's `IAgentTools` (a sandbox's) must pass `ListForSkillsAsync` and `RunForPersonAsync` on to the
+  host's: an interface's default methods aren't forwarded by themselves.
+- AbpAgent now needs JsonSchema.Net (with Json.More.Net and JsonPointer.Net), to check skills' schemas; ADR 0001's list
+  is amended.
+
 ## [0.9.0] - 2026-11-27
 
 ### Added
