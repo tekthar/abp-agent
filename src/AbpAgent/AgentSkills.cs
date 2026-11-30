@@ -70,7 +70,7 @@ public sealed record AgentSkillScopeAllowedDto(Guid ScopeId, string? Key, bool O
 /// last good version.
 /// </summary>
 public sealed class AgentSkills(AgentsDb agentsDb, AgentSkillSources sources, IServiceProvider services, IAgentModels models, IAgentAudit audit,
-    ILogger<AgentSkills> logger) : ITransientDependency
+    IAgentActingScope acting, ILogger<AgentSkills> logger) : ITransientDependency
 {
     /// <summary>A skill from one place: a repository's (stored) or the host's (parsed, or its problem).</summary>
     private sealed record Candidate(string Key, string Origin, AgentSkill? Stored, AgentParsedSkill? Parsed, string? Problem)
@@ -205,6 +205,8 @@ public sealed class AgentSkills(AgentsDb agentsDb, AgentSkillSources sources, IS
                 AgentModelReply reply;
                 try
                 {
+                    // The model call is the skill's own, not the act it may run in; its tools stay under that act.
+                    using IDisposable? keeping = acting.Keeping();
                     reply = await models.CompleteAsync(new AgentModelRequest(request.AccountId, request.ScopeId, alias, JsonSerializer.SerializeToElement(messages), system,
                         withTools ? toolsJson : null, 4000, purpose, request.ItemId) { OutputSchema = structured ? outputSchema : null }, cancellationToken);
                 }
@@ -560,6 +562,7 @@ public sealed class AgentSkills(AgentsDb agentsDb, AgentSkillSources sources, IS
     {
         try
         {
+            using IDisposable? keeping = acting.Keeping();
             await agentsDb.RunAsync(async db => await db.SkillRuns.AddAsync(run, CancellationToken.None), requiresNew: true, CancellationToken.None);
         }
         catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException)

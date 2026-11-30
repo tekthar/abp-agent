@@ -38,7 +38,7 @@ public sealed record AgentMcpAgentTool(string FullName, string? Title, string De
 /// person's own sign-in, each call kept with who asked. A site server's tools are offered everywhere; a scope's, only there.
 /// </summary>
 public sealed class AgentMcpTools(AgentMcpDb mcpDb, IAgentMcpServers servers, AgentMcpClient client, IAgentAudit audit, IAgentAccounts accounts,
-    ILogger<AgentMcpTools> logger) : ITransientDependency
+    IAgentActingScope acting, ILogger<AgentMcpTools> logger) : ITransientDependency
 {
     /// <summary>A tool allowed or taken back.</summary>
     public const string AuditType = "agent.mcp-tool";
@@ -203,6 +203,8 @@ public sealed class AgentMcpTools(AgentMcpDb mcpDb, IAgentMcpServers servers, Ag
             call.DurationMs = (int)clock.ElapsedMilliseconds;
             try
             {
+                // The call's log is the package's, not the act's: kept even in an act that may only read.
+                using IDisposable? keeping = acting.Keeping();
                 await mcpDb.RunAsync(async db => await db.McpToolCalls.AddAsync(call, CancellationToken.None), CancellationToken.None, requiresNew: true);
             }
             catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException)

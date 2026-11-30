@@ -58,7 +58,9 @@ otherwise. An exception that isn't one of ABP's friendly ones (`UserFriendlyExce
 `AbpAuthorizationException`, a business exception) is logged, and the model is told only that the tool failed.
 
 The runner calls your `IAgentActingScope.Begin(acting)` around each call, so you may also set who acts in your stores
-there, once, instead of in each tool.
+there, once, instead of in each tool. If your stores refuse writes in an act that may only read (`acting.ReadOnly`),
+implement `Keeping()` too: the package wraps its own records in it (an outside call's log, a skill's run, a skill's
+model calls and the usage they leave), and they're kept while a tool's own writes stay refused.
 
 ## Models
 

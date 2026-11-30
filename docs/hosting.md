@@ -13,7 +13,7 @@ Each seam is an interface in `AbpAgent.Contracts`. Register yours in your module
 | `IAgentItemKind` (one per kind) | see [items](items.md) | none |
 | `IAgentTools` | see [tools and models](tools-and-models.md) | none |
 | `IAgentModels` | one reply to a conversation | none |
-| `IAgentActingScope` | put an act under the agent's name in your stores, for its duration | nothing to set |
+| `IAgentActingScope` | put an act under the agent's name in your stores, for its duration; `Keeping()` lets the package's own records through where an act may only read | nothing to set |
 | `IAgentRunQueue` | work a run's turns in the background | the package's worker |
 | `IAgentEvents` | a run ended: tell your rules, move a workflow step on; a run asked someone: tell them; a day's cap stopped a run: tell the agent's responsible person | nobody is told |
 | `IAgentAudit` | write an entry in your audit log | the log |

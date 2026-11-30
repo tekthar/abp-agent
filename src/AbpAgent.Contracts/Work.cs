@@ -113,6 +113,13 @@ public sealed record AgentActing(Guid RunId, Guid ChangeSetId, Guid AgentAccount
 public interface IAgentActingScope
 {
     IDisposable? Begin(AgentActing acting);
+
+    /// <summary>
+    /// The package keeping its own records while an act is under way: an outside call's log, a skill's run, a skill's
+    /// model calls (and the usage they leave). They aren't the act, so a host whose stores refuse writes in an act that may
+    /// only read lets them through until this is disposed; what a tool does stays under the act. The default: nothing.
+    /// </summary>
+    IDisposable? Keeping() => null;
 }
 
 /// <summary>How far a tool reads, beside its own input.</summary>

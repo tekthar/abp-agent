@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Data.Common;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AbpAgent.Mcp;
@@ -8,10 +9,12 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ModelContextProtocol.Server;
 using Npgsql;
+using Volo.Abp.EntityFrameworkCore;
 
 namespace AbpAgent.Host.Tests;
 
@@ -32,6 +35,7 @@ public sealed class McpTests : IAsyncLifetime
 
     private readonly string _database = "agents_mcp_" + Guid.NewGuid().ToString("N")[..12];
     private readonly Servers _servers = new();
+    private readonly ReadOnlyActs _acts = new();
     private WebApplication? _outside;
     private WebApplicationFactory<Program>? _factory;
 
@@ -57,6 +61,9 @@ public sealed class McpTests : IAsyncLifetime
         {
             services.Replace(ServiceDescriptor.Singleton<IAgentMcpServers>(_servers));
             services.AddSingleton<IAgentSkillBundles>(new LookupSkill());
+            // A host whose stores refuse writes in an act that may only read.
+            services.Replace(ServiceDescriptor.Singleton<IAgentActingScope>(_acts));
+            services.Configure<AbpDbContextOptions>(o => o.PreConfigure(c => c.DbContextOptions.AddInterceptors(_acts)));
         }));
     }
 
@@ -156,8 +163,57 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Contains(run.GetProperty("steps").EnumerateArray(), s => s.GetProperty("name").GetString() == "mcp__desk__who_am_i" && s.GetProperty("outcome").GetString() == "done");
         Assert.Contains($"Bearer person-{Ben}", _servers.Seen);
 
+        // The read ran in an act that may only read, and its log was kept all the same: the package's own record.
+        Assert.True(_acts.ReadActs > 0);
         JsonElement call = Assert.Single((await SendAsync(HttpMethod.Get, $"/api/agent/scopes/DESK/mcp-servers/{Servers.Desk}/calls", Admin)).EnumerateArray());
         Assert.Equal(($"agent:{own}", Ben), (call.GetProperty("caller").GetString(), call.GetProperty("accountId").GetString()));
+    }
+
+    /// <summary>
+    /// Acts as a host whose stores may only read in an act that may only read: a write there is refused, unless the
+    /// package says it's keeping its own records (<see cref="IAgentActingScope.Keeping"/>).
+    /// </summary>
+    private sealed class ReadOnlyActs : DbCommandInterceptor, IAgentActingScope
+    {
+        private static readonly AsyncLocal<bool> ReadOnly = new();
+        private int _readActs;
+
+        public int ReadActs => _readActs;
+
+        public IDisposable? Begin(AgentActing acting)
+        {
+            if (acting.ReadOnly)
+            {
+                Interlocked.Increment(ref _readActs);
+            }
+
+            return Set(ReadOnly.Value || acting.ReadOnly);
+        }
+
+        public IDisposable? Keeping() => Set(false);
+
+        public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(DbCommand command, CommandEventData eventData, InterceptionResult<int> result,
+            CancellationToken cancellationToken = default) => ValueTask.FromResult(Check(command, result));
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData eventData,
+            InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default) => ValueTask.FromResult(Check(command, result));
+
+        private static T Check<T>(DbCommand command, T result) =>
+            ReadOnly.Value && command.CommandText.TrimStart().StartsWith("INSERT", StringComparison.OrdinalIgnoreCase)
+                ? throw new InvalidOperationException("This act may only read.")
+                : result;
+
+        private static IDisposable Set(bool value)
+        {
+            bool before = ReadOnly.Value;
+            ReadOnly.Value = value;
+            return new Restore(before);
+        }
+
+        private sealed class Restore(bool before) : IDisposable
+        {
+            public void Dispose() => ReadOnly.Value = before;
+        }
     }
 
     private static JsonElement Tool(JsonElement server, string name) => server.GetProperty("tools").EnumerateArray().Single(t => t.GetProperty("name").GetString() == name);

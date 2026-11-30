@@ -6,6 +6,15 @@ All notable changes to AbpAgent are written here. The format follows
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-01
+
+### Fixed
+
+- In a host whose stores refuse writes in an act that may only read, an outside call's log, a skill's run and a skill's
+  model calls were refused with the act: an agent's read of an outside server, or a skill it ran, failed with the host's
+  refusal. `IAgentActingScope.Keeping()` (a default member: nothing) lets the package's own records through, and
+  AbpAgent.Mcp and skills keep theirs in it; a tool's own writes stay under the act.
+
 ## [0.11.0] - 2026-11-30
 
 ### Added
