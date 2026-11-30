@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AbpAgent\AbpAgent.csproj" />
+    <ProjectReference Include="..\..\src\AbpAgent.Mcp\AbpAgent.Mcp.csproj" />
   </ItemGroup>
 
 </Project>

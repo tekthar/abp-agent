@@ -155,8 +155,8 @@ public class DeskGrant
 /// <see cref="IAgentsDbContext"/>, so both are one context.
 /// </summary>
 [ConnectionStringName("Default")]
-[ReplaceDbContext(typeof(IAgentsDbContext))]
-public class SampleDbContext(DbContextOptions<SampleDbContext> options) : AbpDbContext<SampleDbContext>(options), IAgentsDbContext
+[ReplaceDbContext(typeof(IAgentsDbContext), typeof(AbpAgent.Mcp.IAgentMcpDbContext))]
+public class SampleDbContext(DbContextOptions<SampleDbContext> options) : AbpDbContext<SampleDbContext>(options), IAgentsDbContext, AbpAgent.Mcp.IAgentMcpDbContext
 {
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<TicketNote> TicketNotes => Set<TicketNote>();
@@ -178,6 +178,9 @@ public class SampleDbContext(DbContextOptions<SampleDbContext> options) : AbpDbC
     public DbSet<AgentSkill> Skills => Set<AgentSkill>();
     public DbSet<AgentSkillRun> SkillRuns => Set<AgentSkillRun>();
     public DbSet<AgentSkillScope> SkillScopes => Set<AgentSkillScope>();
+    public DbSet<AbpAgent.Mcp.AgentMcpTool> McpTools => Set<AbpAgent.Mcp.AgentMcpTool>();
+    public DbSet<AbpAgent.Mcp.AgentMcpToolCall> McpToolCalls => Set<AbpAgent.Mcp.AgentMcpToolCall>();
+    public DbSet<AbpAgent.Mcp.AgentMcpServerGrant> McpServerGrants => Set<AbpAgent.Mcp.AgentMcpServerGrant>();
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
@@ -193,6 +196,7 @@ public class SampleDbContext(DbContextOptions<SampleDbContext> options) : AbpDbC
         base.OnModelCreating(modelBuilder);
         // The agents' tables, in schema "agents".
         modelBuilder.ConfigureAgents();
+        AbpAgent.Mcp.AgentMcpModel.ConfigureAgentMcp(modelBuilder);
         modelBuilder.Entity<Ticket>(b =>
         {
             b.ToTable("tickets");

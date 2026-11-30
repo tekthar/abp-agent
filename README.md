@@ -42,6 +42,9 @@ and a model through the seams, so any product can give its people agents that wo
 - **Skills:** folders of know-how from a git repository (the site's, or a scope's) or your own code, run as whoever
   asks, read-only, answering in a JSON Schema's shape, tested by their examples, and offered to agents as tools
   ([docs/skills.md](docs/skills.md)).
+- **Outside MCP servers' tools** (`AbpAgent.Mcp`): what each of your MCP servers offers, read by MCP 2026-07-28's
+  hints, for skills once an admin allows a read, and for agents given the server, called with the server's key or the
+  person's own sign-in, each call kept ([docs/mcp.md](docs/mcp.md)).
 
 The package keeps fourteen tables in the `agents` schema of your database, mapped in your own EF Core context.
 
@@ -55,6 +58,7 @@ On [nuget.org](https://www.nuget.org/packages?q=AbpAgent):
 | `AbpAgent` | The ABP module: agents and runs, the runner, the cleaner, transcripts, the run queue, and the EF Core model you map. |
 | `AbpAgent.Graphiti` | Agents' memory as a temporal knowledge graph (graphiti-net on PostgreSQL with pgvector), recall over it, and the graph to browse. |
 | `AbpAgent.HttpApi` | The agents' HTTP API, the same for every host: agents, runs on items with their steps, questions, chats with live events, memories and the graph, standing permissions, assignable tools ([docs/http-api.md](docs/http-api.md)). Opt-in. |
+| `AbpAgent.Mcp` | Outside MCP servers' tools for agents and skills (since 0.11.0): what each offers, admins' choices, agents' servers, the calls, and `AgentToolsWithMcp` over your tools. Your servers come through `IAgentMcpServers` ([docs/mcp.md](docs/mcp.md)). |
 
 Coming from ABP's module template? [Where ABP's layers are in this repository](docs/abp-layers.md).
 
@@ -105,13 +109,14 @@ AgentRunInfo run = await runs.AskAsync(new AgentActor(me), "ticket", "DESK-12", 
 - [Items](docs/items.md): `IAgentItemKind`, reading an item for a run, what keys bring in, the answer.
 - [Tools and models](docs/tools-and-models.md): `IAgentTools` and `IAgentModels`, the conversation's shape, limits.
 - [Safety](docs/safety.md): the rules a run follows, and what the host must do for them to hold.
+- [Outside MCP servers](docs/mcp.md): AbpAgent.Mcp, what a host gives, skills and agents, the calls.
 - [Skills](docs/skills.md): a skill's folder, where skills come from, what your host gives for them, their runs.
 - [Hosting](docs/hosting.md): every seam with its default, settings, the database and migrations, error codes and
   HTTP, the run queue and several servers.
 - [Troubleshooting](docs/troubleshooting.md): the messages you may meet, and what to do.
 
 Design records are in `docs/adr`: [0001](docs/adr/0001-independent-of-any-host.md) is why the package stands alone and
-how that's kept; [0002](docs/adr/0002-skills.md) is skills.
+how that's kept; [0002](docs/adr/0002-skills.md) is skills; [0003](docs/adr/0003-outside-mcp-tools.md) outside MCP servers' tools.
 
 ## Build and test
 

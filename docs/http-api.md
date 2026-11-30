@@ -64,6 +64,9 @@ Switching agents on and making a site agent are for site admins (`IAgentRights.I
 | `GET skills/{key}`, `GET skills/{key}/history`, `GET skills/{key}/runs` | A skill's page (`origin`), the commits that changed it, its runs at the site |
 | `POST skills/{key}/try`, `POST skills/{key}/test` | Runs it once as me (`input`, `version`, `itemId`); runs its examples as tests (`version`) |
 | `GET scopes/{scope}/skills` and the same routes under it | A scope's skills, for its admins: its own repository while the site lets it |
+| `GET mcp-servers`, `POST mcp-servers/{serverId}/discover`, `PUT mcp-servers/tools/{toolId}`, `GET mcp-servers/{serverId}/calls` | AbpAgent.Mcp: the site's outside MCP servers with their tools, asking one again, a tool allowed for skills, its calls ([mcp](mcp.md)) |
+| `GET scopes/{scope}/mcp-servers` and the same under it | A scope's own servers, for its admins |
+| `GET`, `PUT agents/{id}/mcp-servers` | The servers an agent could have, and giving them (`serverIds`) |
 
 ## What stays the host's
 

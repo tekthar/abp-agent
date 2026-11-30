@@ -94,11 +94,8 @@ public class AgentsController(AgentService agents, AgentMemoryService memories, 
         AgentActor actor = await CallerAsync(ct);
         AgentInfo agent = await agents.GetAsync(actor, id, ct);
         Guid? scope = agent.ScopeKey is { Length: > 0 } key ? (await scopes.FindManyAsync([key], ct)).GetValueOrDefault(key)?.Id : null;
-        if (scope is not { } s)
-        {
-            return await tools.ListAsync(ct);
-        }
-
+        // A site agent's page lists what it gets at the site (Guid.Empty: no scope), as a scope's agent's lists its scope's.
+        Guid s = scope ?? Guid.Empty;
         IReadOnlyList<AgentTool> host = await tools.ListAsync(new AgentToolsFor(agent.Id, s, actor.Id), ct);
         return [.. host, .. await HttpContext.RequestServices.GetRequiredService<AgentSkillTools>().ForScopeAsync(s, host, ct)];
     }

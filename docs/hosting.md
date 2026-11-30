@@ -20,6 +20,7 @@ Each seam is an interface in `AbpAgent.Contracts`. Register yours in your module
 | `IAgentSite` | is the site in safe mode | never |
 | `IAgentSkillRepositories` | your git, for skills repositories: check an address, fetch a mirror with a connection, resolve a ref, a folder at a commit, its history, a file; a connection's scope and name; a site-wide hold for a sync ([skills](skills.md)) | none: no repositories |
 | `IAgentSkillBundles` | the skills your code or plugins ship ([skills](skills.md)) | none |
+| `IAgentMcpServers` (AbpAgent.Mcp) | your MCP servers (connections), and an endpoint with the key or a person's sign-in ([mcp](mcp.md)) | none |
 
 ## The services
 

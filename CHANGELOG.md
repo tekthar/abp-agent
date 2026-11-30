@@ -6,6 +6,28 @@ All notable changes to AbpAgent are written here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+### Added
+
+- **AbpAgent.Mcp** ([ADR 0003](docs/adr/0003-outside-mcp-tools.md), [docs/mcp.md](docs/mcp.md)): outside MCP servers'
+  tools for agents and skills. The servers stay the host's connections (`IAgentMcpServers`: every server, and an endpoint
+  with the shared key or a person's own sign-in; none by default). AbpAgent.Mcp keeps what each server offers, with MCP
+  2026-07-28's titles and hints (a read is read-only and not destructive), which tools an admin allows for skills (reads
+  only), which servers each agent was given (a shared one only from who manages it), and a log of calls with exports,
+  retention, a server's and a scope's forgetting. `AgentToolsWithMcp` puts them over the host's `IAgentTools`, forwarding
+  every member. Its client is ModelContextProtocol.Core 2.4.0 (the SDK abp-mcp 0.7.0 is on), through the HTTP client
+  `AbpAgent.Mcp`, where the host adds its outbound guard. Routes: `mcp-servers`, `scopes/{scope}/mcp-servers`,
+  `agents/{id}/mcp-servers`; audited `agent.mcp-tool` and `agent.mcp-servers`. Three tables: `mcp_tools`,
+  `mcp_tool_calls`, `agent_mcp_servers`.
+
+### Changed
+
+- The agents' route prefix, OpenAPI group and sensitive check reach every controller on `AgentControllerBase`, those of
+  packages built on AbpAgent.HttpApi (AbpAgent.Mcp's) included.
+- A site agent's tools page (`agents/{id}/tools`) lists what it gets at the site: the host is asked with
+  `AgentToolsFor.ScopeId` = `Guid.Empty`, so it shows the site's skills and outside tools too.
+
 ## [0.10.0] - 2026-11-30
 
 ### Added

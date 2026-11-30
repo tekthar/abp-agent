@@ -15,18 +15,25 @@ namespace AbpAgent.SampleHost;
 /// for the rest: the run queue, the audit (the log), safe mode (never) and acting (nothing to set).
 /// </summary>
 [DependsOn(typeof(AbpAutofacModule), typeof(AbpAspNetCoreMvcModule), typeof(AbpAgentModule), typeof(AbpAgent.Graphiti.AbpAgentGraphitiModule),
-    typeof(AbpAgent.HttpApi.AbpAgentHttpApiModule))]
+    typeof(AbpAgent.HttpApi.AbpAgentHttpApiModule), typeof(AbpAgent.Mcp.AbpAgentMcpModule))]
 public class SampleHostModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         // The sample's context stands in for the agents'.
-        context.Services.AddAbpDbContext<SampleDbContext>(options => options.ReplaceDbContext<IAgentsDbContext>());
+        context.Services.AddAbpDbContext<SampleDbContext>(options =>
+        {
+            options.ReplaceDbContext<IAgentsDbContext>();
+            options.ReplaceDbContext<AbpAgent.Mcp.IAgentMcpDbContext>();
+        });
         Configure<AbpDbContextOptions>(options => options.UseNpgsql());
         context.Services.Replace(ServiceDescriptor.Transient<IAgentAccounts, SampleAccounts>());
         context.Services.Replace(ServiceDescriptor.Transient<IAgentRights, SampleRights>());
         context.Services.Replace(ServiceDescriptor.Transient<IAgentScopes, SampleScopes>());
-        context.Services.Replace(ServiceDescriptor.Transient<IAgentTools, SampleTools>());
+        // The desk's tools, with the tools of the outside MCP servers agents are given (AbpAgent.Mcp). The sample has no
+        // servers of its own (the package's default); a host gives its connections as IAgentMcpServers.
+        context.Services.Replace(ServiceDescriptor.Transient<IAgentTools>(sp => new AbpAgent.Mcp.AgentToolsWithMcp(sp.GetRequiredService<SampleTools>(),
+            sp.GetRequiredService<AbpAgent.Mcp.AgentMcpTools>(), sp.GetRequiredService<AbpAgent.Mcp.AgentMcpGrants>())));
         context.Services.Replace(ServiceDescriptor.Transient<IAgentModels, ScriptedModel>());
         context.Services.Replace(ServiceDescriptor.Transient<IAgentEmbeddings, SampleEmbeddings>());
         context.Services.Replace(ServiceDescriptor.Transient<IAgentExitChecks, SampleExitChecks>());

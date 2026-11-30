@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>AbpAgent.Mcp: outside MCP servers' tools for agents and skills. The servers stay the host's connections; this keeps what each offers (with MCP 2026-07-28's titles and read-only hints), which tools admins let skills use, which servers each agent was given, and a log of calls. A read the server marks and its admin allowed runs with the person's own sign-in; anything else asks every time.</Description>
+    <PackageTags>abp;agents;mcp;model-context-protocol;tools;skills;ai</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\AbpAgent\AbpAgent.csproj" />
+    <ProjectReference Include="..\AbpAgent.HttpApi\AbpAgent.HttpApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The SDK abp-mcp 0.7.0 is on: MCP 2026-07-28's titles and behaviour hints. -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbpAgent.Tests" />
+    <InternalsVisibleTo Include="AbpAgent.Host.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -100,7 +100,9 @@ public sealed class AgentRouteConvention(AgentHttpApiOptions options) : IApplica
     public void Apply(ApplicationModel application)
     {
         string prefix = options.RoutePrefix.Trim('/');
-        foreach (ControllerModel controller in application.Controllers.Where(c => c.ControllerType.Assembly == typeof(AgentRouteConvention).Assembly))
+        // This package's controllers, and those of packages on it (AbpAgent.Mcp's): the prefix, the group and the sensitive check reach them all.
+        foreach (ControllerModel controller in application.Controllers.Where(c => c.ControllerType.Assembly == typeof(AgentRouteConvention).Assembly
+                     || typeof(AgentControllerBase).IsAssignableFrom(c.ControllerType)))
         {
             foreach (SelectorModel selector in controller.Selectors.Where(s => s.AttributeRouteModel?.Template is not null))
             {

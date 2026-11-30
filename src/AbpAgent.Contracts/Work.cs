@@ -165,7 +165,8 @@ public sealed record AgentTool(string Name, string Title, string Description, Js
 
 /// <summary>
 /// Which run a list of tools is for: its agent, its scope, and the person who started it (none when the system
-/// did), as some tools are only the agent's or the scope's, or use that person's own sign-in.
+/// did), as some tools are only the agent's or the scope's, or use that person's own sign-in. A site agent's tools page
+/// asks with <see cref="Guid.Empty"/> for the scope: what it gets at the site.
 /// </summary>
 public sealed record AgentToolsFor(Guid AgentId, Guid ScopeId, Guid? StartedBy);
 
