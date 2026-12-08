@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <!-- The SDK abp-mcp 0.7.0 is on: MCP 2026-07-28's titles and behaviour hints. -->
-    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.0" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
   </ItemGroup>
 
   <ItemGroup>
